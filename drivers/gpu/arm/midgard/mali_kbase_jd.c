@@ -129,7 +129,7 @@ void kbase_jd_dep_clear_locked(struct kbase_jd_atom *katom)
 	KBASE_DEBUG_ASSERT(kbdev);
 
 	/* Check whether the atom's other dependencies were already met. If
-	 * katom is a GPU atom then the job scheduler may be able to represent
+	 * katom is a GPU atom then the job schedufler may be able to represent
 	 * the dependencies, hence we may attempt to submit it before they are
 	 * met. Other atoms must have had both dependencies resolved.
 	 */
@@ -612,8 +612,8 @@ static void jd_update_jit_usage(struct kbase_jd_atom *katom)
 		else if (reg->flags & KBASE_REG_TILER_ALIGN_TOP)
 			size_to_read = sizeof(u64[COUNT]);
 
-		ptr = kbase_vmap(kctx, reg->heap_info_gpu_addr, size_to_read,
-				&mapping);
+		ptr = kbase_vmap_prot(kctx, reg->heap_info_gpu_addr, size_to_read,
+				KBASE_REG_CPU_RD, &mapping);
 
 		if (!ptr) {
 			dev_warn(kctx->kbdev->dev,
@@ -955,6 +955,11 @@ static bool jd_submit_atom(struct kbase_context *const kctx,
 
 	katom->age = kctx->age_count++;
 
+#if defined(MTK_GPU_BM_2) && !defined(GPU_BM_PORTING)
+	/* set up frame number */
+	katom->frame_nr = user_atom->frame_nr;
+#endif
+
 	INIT_LIST_HEAD(&katom->queue);
 	INIT_LIST_HEAD(&katom->jd_item);
 #ifdef CONFIG_MALI_DMA_FENCE
@@ -1176,6 +1181,9 @@ static bool jd_submit_atom(struct kbase_context *const kctx,
 	katom->work_id = atomic_inc_return(&jctx->work_id);
 	trace_gpu_job_enqueue(kctx->id, katom->work_id,
 			kbasep_map_core_reqs_to_string(katom->core_req));
+#endif
+#if defined(MTK_GPU_BM_2) && !defined(GPU_BM_PORTING)
+	katom->work_id = atomic_inc_return(&jctx->work_id);
 #endif
 
 	if (queued && !IS_GPU_ATOM(katom))
@@ -1479,7 +1487,6 @@ void kbase_jd_done_worker(struct work_struct *data)
 	kbasep_js_remove_job(kbdev, kctx, katom);
 	mutex_unlock(&js_kctx_info->ctx.jsctx_mutex);
 	mutex_unlock(&js_devdata->queue_mutex);
-	katom->atom_flags &= ~KBASE_KATOM_FLAG_HOLDING_CTX_REF;
 	/* jd_done_nolock() requires the jsctx_mutex lock to be dropped */
 	jd_done_nolock(katom, &kctx->completed_jobs);
 

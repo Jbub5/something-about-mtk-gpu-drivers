@@ -87,8 +87,6 @@
 #define KBASE_KATOM_FLAG_FAIL_BLOCKER (1<<8)
 /* Atom is currently in the list of atoms blocked on cross-slot dependencies */
 #define KBASE_KATOM_FLAG_JSCTX_IN_X_DEP_LIST (1<<9)
-/* Atom is currently holding a context reference */
-#define KBASE_KATOM_FLAG_HOLDING_CTX_REF (1<<10)
 /* Atom requires GPU to be in protected mode */
 #define KBASE_KATOM_FLAG_PROTECTED (1<<11)
 /* Atom has been stored in runnable_tree */
@@ -602,7 +600,7 @@ struct kbase_jd_atom {
 
 	wait_queue_head_t completed;
 	enum kbase_jd_atom_state status;
-#if IS_ENABLED(CONFIG_GPU_TRACEPOINTS)
+#if IS_ENABLED(CONFIG_GPU_TRACEPOINTS) || defined(MTK_GPU_BM_2)
 	int work_id;
 #endif
 	int slot_nr;
@@ -645,6 +643,10 @@ struct kbase_jd_atom {
 	struct rb_node runnable_tree_node;
 
 	u32 age;
+#if defined(MTK_GPU_BM_2)
+	/* frame number to the atom */
+	u32 frame_nr;
+#endif
 };
 
 static inline bool kbase_jd_katom_is_protected(
@@ -804,7 +806,7 @@ struct kbase_jd_context {
 	u32 job_nr;
 	size_t tb_wrap_offset;
 
-#if IS_ENABLED(CONFIG_GPU_TRACEPOINTS)
+#if IS_ENABLED(CONFIG_GPU_TRACEPOINTS) || defined(MTK_GPU_BM_2)
 	atomic_t work_id;
 #endif
 

@@ -115,6 +115,9 @@ struct kbasep_pm_metrics {
 #else
 	u32 busy_cl[2];
 	u32 busy_gl;
+#if IS_ENABLED(CONFIG_MALI_MIDGARD_DVFS) && IS_ENABLED(CONFIG_MTK_GPU_COMMON_DVFS)
+	u32 busy_gl_plus[3];
+#endif
 #endif
 };
 
@@ -566,7 +569,7 @@ struct kbase_pm_policy {
 	 */
 	bool (*get_core_active)(struct kbase_device *kbdev);
 
-	/**
+	/*
 	 * Function called when a power event occurs
 	 *
 	 * @kbdev: The kbase device structure for the device (must be a
