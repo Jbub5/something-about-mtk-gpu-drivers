@@ -482,6 +482,7 @@ void kbase_pm_metrics_stop(struct kbase_device *kbdev)
 }
 #endif
 
+
 #endif /* CONFIG_MALI_MIDGARD_DVFS */
 
 #if !MALI_USE_CSF

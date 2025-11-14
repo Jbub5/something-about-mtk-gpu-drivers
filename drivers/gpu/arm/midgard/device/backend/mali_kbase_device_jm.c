@@ -158,7 +158,6 @@ static void kbase_device_hwcnt_backend_jm_term(struct kbase_device *kbdev)
 }
 
 static const struct kbase_device_init dev_init[] = {
-	// *** MTK ***
 	{mtk_common_device_init, mtk_common_device_term,
 			"MTK common initialization failed"},
 	{mtk_platform_device_init, mtk_platform_device_term,

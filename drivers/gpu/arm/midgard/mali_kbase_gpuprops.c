@@ -122,6 +122,7 @@ int kbase_gpuprops_get_curr_config_props(struct kbase_device *kbdev,
 #if !defined(CONFIG_MACH_MT6768)
 	u64 force_shader_present = 0;
 #endif
+
 	if (WARN_ON(!kbdev) || WARN_ON(!curr_config))
 		return -EINVAL;
 

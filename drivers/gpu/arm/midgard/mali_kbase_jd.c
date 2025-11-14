@@ -129,7 +129,7 @@ void kbase_jd_dep_clear_locked(struct kbase_jd_atom *katom)
 	KBASE_DEBUG_ASSERT(kbdev);
 
 	/* Check whether the atom's other dependencies were already met. If
-	 * katom is a GPU atom then the job schedufler may be able to represent
+	 * katom is a GPU atom then the job scheduler may be able to represent
 	 * the dependencies, hence we may attempt to submit it before they are
 	 * met. Other atoms must have had both dependencies resolved.
 	 */
@@ -1487,6 +1487,7 @@ void kbase_jd_done_worker(struct work_struct *data)
 	kbasep_js_remove_job(kbdev, kctx, katom);
 	mutex_unlock(&js_kctx_info->ctx.jsctx_mutex);
 	mutex_unlock(&js_devdata->queue_mutex);
+	katom->atom_flags &= ~KBASE_KATOM_FLAG_HOLDING_CTX_REF;
 	/* jd_done_nolock() requires the jsctx_mutex lock to be dropped */
 	jd_done_nolock(katom, &kctx->completed_jobs);
 
